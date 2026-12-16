@@ -91,6 +91,10 @@ def prepare_project(bundle):
         target = bundle / "docs" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(ROOT / "docs" / name, target)
+    for name in ("Задание_КП_Евполов.docx",):
+        src = ROOT / "docs" / name
+        if src.exists():
+            copy2(src, bundle / "docs" / name)
     (bundle / "НАЧАТЬ_ЗДЕСЬ.txt").write_text(START_HERE, encoding="utf-8-sig", newline="\r\n")
 
 

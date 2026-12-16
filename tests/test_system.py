@@ -30,8 +30,8 @@ class SystemTests(unittest.TestCase):
             s.flush()
             s.add(Discipline(id=1, name="Алгоритмизация", code="ИС-1", department_id=1))
             s.commit()
-        self.t1 = self.teacher("Евполов", "Владислав", "Игоревич", experience=9)
-        self.t2 = self.teacher("Петрова", "Мария", "Олеговна", experience=23)
+        self.t1 = self.teacher("Абдрахманова", "Жанна", "Есимбековна", experience=9)
+        self.t2 = self.teacher("Лапенко", "Светлана", "Анатольевна", experience=23)
 
     def tearDown(self):
         connection._engine.dispose()
@@ -55,14 +55,14 @@ class SystemTests(unittest.TestCase):
 
     def test_separate_names(self):
         teacher = get_teacher_by_id(self.t1)
-        self.assertEqual((teacher.last_name, teacher.first_name, teacher.middle_name), ("Евполов", "Владислав", "Игоревич"))
-        self.assertEqual(teacher.full_name, "Евполов Владислав Игоревич")
+        self.assertEqual((teacher.last_name, teacher.first_name, teacher.middle_name), ("Абдрахманова", "Жанна", "Есимбековна"))
+        self.assertEqual(teacher.full_name, "Абдрахманова Жанна Есимбековна")
 
     def test_normalized_exact_duplicate(self):
-        ok, _, _ = add_teacher(dict(full_name="  ЕВПОЛОВ   Владислав Игоревич ", department_id=1))
+        ok, _, _ = add_teacher(dict(full_name="  АБДРАХМАНОВА   Жанна Есимбековна ", department_id=1))
         self.assertFalse(ok)
         first_write = Barrier(2)
-        data = dict(full_name="Чумаков Савелий Романович", department_id=1)
+        data = dict(full_name="Попов Денис Валентинович", department_id=1)
 
         def create(_):
             first_write.wait(timeout=5)
@@ -72,29 +72,29 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(sum(executor.map(create, range(2))), 1)
 
     def test_typo_requires_explicit_override(self):
-        data = dict(full_name="Евпалов Владислав Игоревич", department_id=1)
+        data = dict(full_name="Абдрахменова Жанна Есимбековна", department_id=1)
         self.assertFalse(add_teacher(data)[0])
         self.assertTrue(add_teacher(data, allow_similar=True)[0])
 
     def test_contact_duplicate(self):
-        t = self.teacher("Сидоров", "Олег", phone="+7 (701) 123-45-67", email="oleg@test.kz")
-        self.assertFalse(add_teacher(dict(full_name="Смирнов Антон", department_id=1, phone="87011234567"))[0])
-        self.assertFalse(add_teacher(dict(full_name="Ким Сергей", department_id=1, email="OLEG@test.kz"))[0])
+        t = self.teacher("Керимов", "Самир", phone="+7 (701) 123-45-67", email="s.kerimov@polytech.edu.kz")
+        self.assertFalse(add_teacher(dict(full_name="Бекбаев Даурен", department_id=1, phone="87011234567"))[0])
+        self.assertFalse(add_teacher(dict(full_name="Стасишина Татьяна", department_id=1, email="S.KERIMOV@polytech.edu.kz"))[0])
 
     def test_teacher_validation(self):
         for extra in [dict(first_name=""), dict(email="bad@"), dict(phone="123"), dict(last_name="Тест123"), dict(experience=71)]:
-            data = dict(last_name="Ковалев", first_name="Антон", department_id=1)
+            data = dict(last_name="Байменова", first_name="Асем", department_id=1)
             data.update(extra)
             self.assertFalse(add_teacher(data)[0], data)
 
     def test_update_own_card_not_duplicate(self):
-        self.assertTrue(update_teacher(self.t1, dict(last_name="Евполов", first_name="Владислав", middle_name="Игоревич", department_id=1))[0])
+        self.assertTrue(update_teacher(self.t1, dict(last_name="Абдрахманова", first_name="Жанна", middle_name="Есимбековна", department_id=1))[0])
 
     def test_cyrillic_search(self):
-        self.assertEqual([t.id for t in get_teachers(search_text="ЕВПОЛОВ")], [self.t1])
+        self.assertEqual([t.id for t in get_teachers(search_text="АБДРАХМАНОВА")], [self.t1])
 
     def test_numeric_sort(self):
-        self.teacher("Ким", "Антон", experience=10)
+        self.teacher("Попов", "Денис", experience=10)
         rows = get_teachers(sort_by="experience")
         self.assertEqual([t.experience for t in rows], [9, 10, 23])
         self.assertEqual([t.experience for t in get_teachers(sort_by="experience", descending=True)], [23, 10, 9])
@@ -188,7 +188,7 @@ class SystemTests(unittest.TestCase):
         from services.report_service import get_workload_report_data
         rows=get_workload_report_data("2026-2027",1,2,self.t2)
         self.assertEqual(len(rows),1)
-        self.assertEqual((rows[0]["semester"],rows[0]["teacher"]),("2","Петрова Мария Олеговна"))
+        self.assertEqual((rows[0]["semester"],rows[0]["teacher"]),("2","Лапенко Светлана Анатольевна"))
 
     def test_backup_round_trip_and_atomic_rollback(self):
         p = self.pool(); self.assign(p)
@@ -230,7 +230,7 @@ class SystemTests(unittest.TestCase):
         self.assertTrue(restore_backup(file)[0])
         self.assertEqual(get_workloads()[0].semester,0)
         self.assertEqual(get_pools()[0].available_lecture,0)
-        self.assertEqual(get_teacher_by_id(self.t1).last_name,'Евполов')
+        self.assertEqual(get_teacher_by_id(self.t1).last_name,'Абдрахманова')
 
     def test_concurrent_capacity(self):
         p=self.pool(lecture=50,practice=100)
@@ -250,12 +250,12 @@ class SystemTests(unittest.TestCase):
         kwargs=dict(academic_year="2026-2027",semester=2,teacher_id=self.t2)
         self.assertTrue(export_workload_to_excel(xlsx,**kwargs)[0])
         ws=load_workbook(xlsx).active
-        self.assertEqual([ws.cell(6,c).value for c in [2,3,4,5,11,12]],['2026-2027','2','П-24-67Б','Петрова Мария Олеговна',150,7.5])
+        self.assertEqual([ws.cell(6,c).value for c in [2,3,4,5,11,12]],['2026-2027','2','П-24-67Б','Лапенко Светлана Анатольевна',150,7.5])
         self.assertEqual(ws.cell(7,11).value,150)
         result=export_workload_to_pdf(pdf,**kwargs)
         self.assertTrue(result[0],result[1])
         text=' '.join(page.extract_text() for page in PdfReader(pdf).pages)
-        self.assertIn('Петрова',text); self.assertNotIn('Евполов',text); self.assertIn('2026-2027',text)
+        self.assertIn('Лапенко',text); self.assertNotIn('Абдрахманова',text); self.assertIn('2026-2027',text)
 
     def test_existing_database_migration_is_idempotent(self):
         copy = self.root / "legacy.db"
@@ -278,7 +278,7 @@ class SystemTests(unittest.TestCase):
                 );
                 INSERT INTO departments (id, name) VALUES (1, 'Информатика');
                 INSERT INTO disciplines (id, code, name, department_id) VALUES (1, 'ИС-1', 'Базы данных', 1);
-                INSERT INTO teachers (id, full_name, department_id) VALUES (7, 'Иванова Анна Олеговна', 1);
+                INSERT INTO teachers (id, full_name, department_id) VALUES (7, 'Рахимжанова Дина Нурасиловна', 1);
                 INSERT INTO teacher_workload VALUES (11, '2025-2026', 20, 30, 50, 7, 1);
             """)
             before = db.execute("SELECT id, full_name FROM teachers ORDER BY id").fetchall()

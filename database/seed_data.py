@@ -34,11 +34,11 @@ def seed_database(session: Session):
 
     # 3. Кафедры
     if session.query(Department).count() == 0:
-        dept_is = Department(name="Информационные системы и программирование", head_name="Султанова Алия Ергалиевна")
-        dept_au = Department(name="Автоматизация и управление", head_name="Калиев Данияр Болатович")
-        dept_st = Department(name="Строительство и архитектура", head_name="Омаров Нурлан Касымович")
-        dept_ood = Department(name="Общеобразовательные дисциплины", head_name="Бекетова Гульнар Мухтаровна")
-        dept_ek = Department(name="Экономика и учет", head_name="Мусина Зарина Толегеновна")
+        dept_is = Department(name="Информационные системы и программирование", head_name="Абдрахманова Жанна Есимбековна")
+        dept_au = Department(name="Автоматизация и управление", head_name="Керимов Самир Пириевич")
+        dept_st = Department(name="Строительство и архитектура", head_name="Бекбаев Даурен Капашевич")
+        dept_ood = Department(name="Общеобразовательные дисциплины", head_name="Байменова Асем Рахимовна")
+        dept_ek = Department(name="Экономика и учет", head_name="Рахимжанова Дина Нурасиловна")
         session.add_all([dept_is, dept_au, dept_st, dept_ood, dept_ek])
         session.commit()
 
@@ -58,72 +58,93 @@ def seed_database(session: Session):
 
         # 5. Преподаватели
         t1 = Teacher(
-            full_name="Ахметов Серик Канатович",
+            last_name="Абдрахманова",
+            first_name="Жанна",
+            middle_name="Есимбековна",
+            full_name="Абдрахманова Жанна Есимбековна",
             birth_date=date(1982, 5, 14),
             phone="+7 (701) 234-56-78",
-            email="s.akhmetov@polytech.kz",
+            email="zh.abdrakhmanova@polytech.edu.kz",
             qualification="Педагог-исследователь",
             experience=16,
             department_id=dept_is.id,
             status="работает"
         )
         t2 = Teacher(
-            full_name="Иванова Екатерина Сергеевна",
-            birth_date=date(1988, 11, 23),
+            last_name="Лапенко",
+            first_name="Светлана",
+            middle_name="Анатольевна",
+            full_name="Лапенко Светлана Анатольевна",
+            birth_date=date(1984, 11, 23),
             phone="+7 (705) 345-67-89",
-            email="e.ivanova@polytech.kz",
-            qualification="Педагог-эксперт",
-            experience=11,
+            email="s.lapenko@polytech.edu.kz",
+            qualification="Педагог-исследователь",
+            experience=14,
             department_id=dept_is.id,
             status="работает"
         )
         t3 = Teacher(
-            full_name="Касымов Бауыржан Аскарович",
-            birth_date=date(1975, 3, 8),
+            last_name="Керимов",
+            first_name="Самир",
+            middle_name="Пириевич",
+            full_name="Керимов Самир Пириевич",
+            birth_date=date(1978, 3, 8),
             phone="+7 (777) 456-78-90",
-            email="b.kassymov@polytech.kz",
+            email="s.kerimov@polytech.edu.kz",
             qualification="Высшая категория",
-            experience=23,
+            experience=20,
             department_id=dept_au.id,
             status="работает"
         )
         t4 = Teacher(
-            full_name="Смагулова Асем Маратовна",
-            birth_date=date(1994, 9, 17),
+            last_name="Попов",
+            first_name="Денис",
+            middle_name="Валентинович",
+            full_name="Попов Денис Валентинович",
+            birth_date=date(1990, 9, 17),
             phone="+7 (771) 567-89-01",
-            email="a.smagulova@polytech.kz",
-            qualification="Педагог-модератор",
-            experience=5,
+            email="d.popov@polytech.edu.kz",
+            qualification="Педагог-эксперт",
+            experience=9,
             department_id=dept_is.id,
             status="работает"
         )
         t5 = Teacher(
-            full_name="Жунусов Кайрат Темирланович",
+            last_name="Бекбаев",
+            first_name="Даурен",
+            middle_name="Капашевич",
+            full_name="Бекбаев Даурен Капашевич",
             birth_date=date(1980, 1, 30),
             phone="+7 (702) 678-90-12",
-            email="k.zhunussov@polytech.kz",
+            email="d.bekbaev@polytech.edu.kz",
             qualification="Педагог-исследователь",
             experience=18,
             department_id=dept_st.id,
             status="работает"
         )
         t6 = Teacher(
-            full_name="Петрова Ольга Дмитриевна",
-            birth_date=date(1970, 7, 12),
+            last_name="Байменова",
+            first_name="Асем",
+            middle_name="Рахимовна",
+            full_name="Байменова Асем Рахимовна",
+            birth_date=date(1975, 7, 12),
             phone="+7 (707) 789-01-23",
-            email="o.petrova@polytech.kz",
+            email="a.baimenova@polytech.edu.kz",
             qualification="Высшая категория",
-            experience=28,
+            experience=24,
             department_id=dept_ood.id,
             status="работает"
         )
         t7 = Teacher(
-            full_name="Нурланова Динара Сериковна",
-            birth_date=date(1991, 12, 5),
+            last_name="Рахимжанова",
+            first_name="Дина",
+            middle_name="Нурасиловна",
+            full_name="Рахимжанова Дина Нурасиловна",
+            birth_date=date(1989, 12, 5),
             phone="+7 (747) 890-12-34",
-            email="d.nurlanova@polytech.kz",
+            email="d.rakhimzhanova@polytech.edu.kz",
             qualification="Педагог-эксперт",
-            experience=8,
+            experience=11,
             department_id=dept_ek.id,
             status="в отпуске"
         )
